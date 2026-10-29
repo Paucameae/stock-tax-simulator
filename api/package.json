@@ -12,7 +12,7 @@
     "test": "npm run build && node --test dist/shared/rate-limit.test.js dist/functions/api-handlers.test.js"
   },
   "dependencies": {
-    "@azure/functions": "^4.0.0"
+    "@azure/functions": "^4.16.0"
   },
   "devDependencies": {
     "@types/node": "^24.12.2",
