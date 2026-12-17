@@ -31,6 +31,8 @@ describe('ExplainButton', () => {
     await user.click(screen.getByRole('button', { name: 'Expliquer ce calcul' }));
 
     expect(screen.getByText(/transmis à Azure OpenAI/)).toBeInTheDocument();
+    expect(screen.getByText(/dont certains peuvent ne pas être affichés/)).toBeInTheDocument();
+    expect(screen.queryByText(/affichés dans/)).toBeNull();
     expect(explain).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: "Générer l'explication" }));

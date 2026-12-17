@@ -74,8 +74,10 @@ export function ExplainButton({ topic, facts, label = 'Expliquer ce calcul', cla
           {!requested && (
             <div className="space-y-4">
               <p>
-                Pour générer cette explication, les montants et libellés calculés affichés dans
-                cette section seront transmis à Azure OpenAI.
+                Pour générer cette explication, les montants, libellés et éléments de contexte calculés
+                liés à cette section (par exemple année fiscale, taux, totaux ou cases de déclaration
+                selon le panneau, dont certains peuvent ne pas être affichés) seront transmis à
+                Azure OpenAI. Seul le clic sur « Générer l'explication » déclenche cet envoi.
               </p>
               <p className="text-xs text-gray-500">
                 Aucun fichier importé, texte d'avis fiscal, nom, adresse ou numéro fiscal n'est

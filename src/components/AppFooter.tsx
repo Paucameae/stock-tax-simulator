@@ -55,11 +55,14 @@ export function AppFooter({ extraBottomMargin }: { extraBottomMargin: boolean })
             <div>
               Les fichiers importés sont traités dans votre navigateur ; les positions, ventes et
               paramètres fiscaux sont stockés localement. Le cours MSFT est demandé à notre API,
-              qui consulte Finnhub, et les taux de change sont demandés directement à la BCE.
-              {' '}Si vous choisissez « Générer l'explication », le sujet ainsi que les montants et
-              libellés calculés de la section sont envoyés à notre API, puis à Azure OpenAI pour
-              produire la réponse. L'interface ne propose pas de question libre, mais l'API peut en
-              recevoir une si elle lui est fournie.
+              qui consulte Finnhub. Pour convertir les montants, la recherche des taux de change
+              s'adresse directement à la BCE et peut lui transmettre une plage de dates issue des
+              opérations importées ; ni les fichiers ni leurs montants ne sont envoyés à la BCE.
+              {' '}Séparément, si vous cliquez sur « Générer l'explication », le sujet ainsi que des
+              montants, libellés et éléments de contexte calculés liés à la section (non
+              nécessairement tous affichés) sont envoyés à notre API, puis à Azure OpenAI pour
+              produire la réponse. L'interface n'envoie pas de texte libre ; le service est
+              toutefois techniquement capable de traiter une question libre.
             </div>
           </div>
         </div>
