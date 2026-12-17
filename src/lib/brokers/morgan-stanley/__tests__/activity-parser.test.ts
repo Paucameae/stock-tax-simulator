@@ -24,9 +24,13 @@ describe('detectOle2', () => {
 });
 
 describe('parseMsActivityXlsx (top-level)', () => {
-  it('rejects an OLE2-disguised file with a guidance message', async () => {
+  it('rejects an OLE2-disguised file without suggesting to weaken protection', async () => {
     const ole2 = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0, 0, 0, 0, 0]);
-    await expect(parseMsActivityXlsx(ole2.buffer)).rejects.toThrow(/format Excel binaire/i);
+    const error = await parseMsActivityXlsx(ole2.buffer).catch((e: Error) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toMatch(/pas un classeur XLSX pris en charge/);
+    expect((error as Error).message).toMatch(/procédures de votre organisation/);
+    expect((error as Error).message).not.toMatch(/retire|abaisse|label|CSV/i);
   });
 });
 
