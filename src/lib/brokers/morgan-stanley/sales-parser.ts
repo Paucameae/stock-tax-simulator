@@ -221,10 +221,9 @@ export const MS_NON_ENGLISH_EXPORT_MESSAGE =
   'mis l\u2019interface en anglais (Profile \u2192 Language \u2192 English) et ' +
   's\u00e9lectionn\u00e9 l\u2019affichage en USD.';
 
-/** Shown when an `.xlsx` file carries the legacy binary OLE2 signature. */
+/** Shown when an `.xlsx` file starts with an OLE2 header instead of a ZIP/OOXML one. */
 export const MS_UNSUPPORTED_BINARY_XLSX_MESSAGE =
-  "Ce fichier n'est pas un classeur XLSX pris en charge : il est enregistré au format Excel " +
-  'binaire (.xls) malgré son extension, et il peut être protégé. Le simulateur ne peut pas le lire. ' +
+  "Ce fichier Excel n'est pas pris en charge : le simulateur ne peut pas le lire. " +
   "Suivez les procédures de votre organisation pour l'utilisation de ce fichier.";
 
 /**
@@ -325,9 +324,9 @@ export function parseMsSalesCsv(csvText: string): SoldLot[] {
 
 /** Parse a Morgan Stanley "Participant Share Sales Report" XLSX file. */
 export async function parseMsSalesXlsx(buffer: ArrayBuffer): Promise<SoldLot[]> {
-  // Legacy binary `.xls` (OLE2 / `D0 CF 11 E0`) under a `.xlsx` extension is
-  // not a ZIP and any XLSX (OOXML) parser would fail mid-archive — surface a
-  // clear message instead of the generic "EOCD introuvable".
+  // A `.xlsx` starting with an OLE2 header (`D0 CF 11 E0`) is not a ZIP, so
+  // any XLSX (OOXML) parser would fail mid-archive — surface a clear message
+  // instead of the generic "EOCD introuvable".
   if (buffer.byteLength >= 8) {
     const v = new DataView(buffer);
     if (v.getUint32(0, false) === 0xd0cf11e0 && v.getUint32(4, false) === 0xa1b11ae1) {

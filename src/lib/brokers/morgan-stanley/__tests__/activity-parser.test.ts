@@ -8,7 +8,7 @@ function row(...cells: string[]): string[] {
 const blank = (): string[] => [];
 
 describe('detectOle2', () => {
-  it('flags OLE2 magic bytes (legacy .xls under .xlsx extension)', () => {
+  it('flags an OLE2 header (synthetic bytes)', () => {
     const ole2 = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
     expect(detectOle2(ole2.buffer)).toBe(true);
   });
@@ -24,13 +24,13 @@ describe('detectOle2', () => {
 });
 
 describe('parseMsActivityXlsx (top-level)', () => {
-  it('rejects an OLE2-disguised file without suggesting to weaken protection', async () => {
+  it('rejects a synthetic OLE2 header without concluding on format or suggesting conversion', async () => {
     const ole2 = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0, 0, 0, 0, 0]);
     const error = await parseMsActivityXlsx(ole2.buffer).catch((e: Error) => e);
     expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toMatch(/pas un classeur XLSX pris en charge/);
+    expect((error as Error).message).toMatch(/Ce fichier Excel n'est pas pris en charge/);
     expect((error as Error).message).toMatch(/procédures de votre organisation/);
-    expect((error as Error).message).not.toMatch(/retire|abaisse|label|CSV/i);
+    expect((error as Error).message).not.toMatch(/\.xls|binaire|protég|retire|abaisse|label|CSV/i);
   });
 });
 

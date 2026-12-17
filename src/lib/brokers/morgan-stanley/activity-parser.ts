@@ -26,7 +26,7 @@ import {
  * dedicated currency columns and rejected with a clear error so the user
  * knows to switch their StockPlan Connect display currency to USD.
  *
- * Some files are legacy binary OLE2 (.xls) despite their .xlsx extension. We
+ * A `.xlsx` file starting with an OLE2 header is not a ZIP/OOXML workbook. We
  * detect this on the raw bytes and reject with a clear message rather than
  * letting the ZIP reader fail with an opaque error.
  */
@@ -123,10 +123,10 @@ function isFutureDate(date: Date): boolean {
 }
 
 /**
- * Inspect the raw header bytes of the supplied XLSX file. Excel sometimes
- * writes legacy binary `.xls` OLE2 documents under a `.xlsx` extension —
- * those files start with the OLE2 magic `D0 CF 11 E0` and are unreadable by
- * any XLSX (ZIP/OOXML) parser. The signature alone does not prove encryption.
+ * Inspect the raw header bytes of the supplied XLSX file. A header starting
+ * with the OLE2 magic `D0 CF 11 E0` is not a ZIP/OOXML workbook and is
+ * unreadable by any XLSX parser. The signature alone does not tell a legacy
+ * `.xls` from another OLE2 container, nor does it prove protection.
  *
  * Exported for tests; production callers go through `parseMsActivityXlsx`.
  */
@@ -550,8 +550,7 @@ export function parseMsActivityCells(cellsRows: string[][]): ActivityParseResult
  * Sales section).
  *
  * Throws an explicit error when:
- *  - the file is actually a legacy binary `.xls` (OLE2) under an `.xlsx`
- *    extension,
+ *  - the file starts with an OLE2 header instead of a ZIP/OOXML one,
  *  - the file is not in USD,
  *  - no recognised section can be located.
  */

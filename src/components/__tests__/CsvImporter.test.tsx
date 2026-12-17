@@ -142,10 +142,9 @@ describe('CsvImporter', () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent(/pas un classeur XLSX pris en charge/);
-    expect(alert).toHaveTextContent(/peut être protégé/);
+    expect(alert).toHaveTextContent(/Ce fichier Excel n'est pas pris en charge/);
     expect(alert).toHaveTextContent(/procédures de votre organisation/);
-    expect(alert).not.toHaveTextContent(/retire|abaisse|label|CSV|Général|Public/i);
+    expect(alert).not.toHaveTextContent(/\.xls|binaire|protég|retire|abaisse|label|CSV|Général|Public/i);
     expect(onImport).not.toHaveBeenCalled();
   });
 
