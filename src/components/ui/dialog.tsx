@@ -80,13 +80,13 @@ export function Dialog({ open, onClose, label, children, className }: DialogProp
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
       <div
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'relative z-50 w-full max-w-md rounded-xl bg-white p-6 shadow-xl outline-none',
+          'relative z-50 w-full max-w-md max-h-full overflow-y-auto overscroll-contain rounded-xl bg-white p-6 shadow-xl outline-none',
           className
         )}
         role="dialog"
