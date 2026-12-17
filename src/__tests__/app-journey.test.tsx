@@ -66,6 +66,31 @@ async function loadDemo(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('parcours complet', () => {
+  it('informe sur les fichiers chiffrés et les échanges réseau sans conseiller un déclassement', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('tab', { name: /Mes données/ }));
+    const importNotice = (
+      await screen.findByText(/le simulateur ne peut pas lire les fichiers chiffrés/, undefined, SLOW)
+    ).closest('[role="note"]');
+    expect(importNotice).toHaveTextContent('le simulateur ne peut pas lire les fichiers chiffrés');
+    expect(importNotice).toHaveTextContent('Suivez les procédures de votre organisation');
+    expect(importNotice).not.toHaveTextContent(/Général|Public/);
+
+    await user.click(screen.getByRole('button', { name: 'Mentions légales' }));
+    const legalNotice = screen.getByRole('dialog', { name: 'Mentions légales' });
+    expect(legalNotice).toHaveTextContent('stockés localement');
+    expect(legalNotice).toHaveTextContent('notre API, qui consulte Finnhub');
+    expect(legalNotice).toHaveTextContent('s\'adresse directement à la BCE');
+    expect(legalNotice).toHaveTextContent('plage de dates issue des opérations importées');
+    expect(legalNotice).toHaveTextContent('ni les fichiers ni leurs montants ne sont envoyés à la BCE');
+    expect(legalNotice).toHaveTextContent('notre API, puis à Azure OpenAI');
+    expect(legalNotice).toHaveTextContent("L'interface n'envoie pas de texte libre");
+    expect(legalNotice).not.toHaveTextContent(/question libre, que|peut en recevoir|fournie/);
+    expect(legalNotice).not.toHaveTextContent(/ne collecte aucune donnée personnelle|jamais transmises/);
+  }, TEST_TIMEOUT);
+
   it('charger la démo → simuler → vérifier la case 1TZ', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -162,10 +162,9 @@ export function DataPanel({
       >
         <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
         <p>
-          <strong>Avant d'importer{'\u00A0'}:</strong> passez vos fichiers en
-          label de confidentialité <strong>Général</strong> ou{' '}
-          <strong>Public</strong>. Les fichiers protégés (chiffrés) ne peuvent
-          pas être lus par l'application.
+          <strong>Avant d'importer{'\u00A0'}:</strong> le simulateur ne peut pas
+          lire les fichiers chiffrés. Suivez les procédures de votre
+          organisation pour l'utilisation de ces fichiers.
         </p>
       </div>
 

@@ -1,7 +1,11 @@
 import type { SoldLot, StockLot, StockOrigin, HoldingPeriod, PlanType, ImportCurrency } from '../../types';
 import type { DividendEvent } from '../fidelity/transactions-parser';
 import { parseWorksheet, parseSharedStrings, readXlsx } from '../../xlsx-reader';
-import { MS_MISSING_LOT_DETAIL_MESSAGE, MS_NON_ENGLISH_EXPORT_MESSAGE } from './sales-parser';
+import {
+  MS_MISSING_LOT_DETAIL_MESSAGE,
+  MS_NON_ENGLISH_EXPORT_MESSAGE,
+  MS_UNSUPPORTED_BINARY_XLSX_MESSAGE,
+} from './sales-parser';
 
 /**
  * Parser for the Morgan Stanley "Participant Share Sales Report" XLSX file.
@@ -22,11 +26,9 @@ import { MS_MISSING_LOT_DETAIL_MESSAGE, MS_NON_ENGLISH_EXPORT_MESSAGE } from './
  * dedicated currency columns and rejected with a clear error so the user
  * knows to switch their StockPlan Connect display currency to USD.
  *
- * Files saved by Excel under a sensitivity label (Microsoft Information
- * Protection: Confidential, Internal Only…) are sometimes written as legacy
- * binary OLE2 (.xls) despite their .xlsx extension. We detect this on the
- * raw bytes and surface a guidance message rather than letting the ZIP
- * reader fail with an opaque error.
+ * A `.xlsx` file starting with an OLE2 header is not a ZIP/OOXML workbook. We
+ * detect this on the raw bytes and reject with a clear message rather than
+ * letting the ZIP reader fail with an opaque error.
  */
 
 const MAX_ROWS = 8000;
@@ -121,10 +123,10 @@ function isFutureDate(date: Date): boolean {
 }
 
 /**
- * Inspect the raw header bytes of the supplied XLSX file. Excel sometimes
- * writes legacy binary `.xls` OLE2 documents under a `.xlsx` extension when
- * a sensitivity label is applied — those files start with the OLE2 magic
- * `D0 CF 11 E0` and are unreadable by any XLSX (ZIP/OOXML) parser.
+ * Inspect the raw header bytes of the supplied XLSX file. A header starting
+ * with the OLE2 magic `D0 CF 11 E0` is not a ZIP/OOXML workbook and is
+ * unreadable by any XLSX parser. The signature alone does not tell a legacy
+ * `.xls` from another OLE2 container, nor does it prove protection.
  *
  * Exported for tests; production callers go through `parseMsActivityXlsx`.
  */
@@ -548,20 +550,13 @@ export function parseMsActivityCells(cellsRows: string[][]): ActivityParseResult
  * Sales section).
  *
  * Throws an explicit error when:
- *  - the file is actually a legacy binary `.xls` (OLE2) under an `.xlsx`
- *    extension (typically caused by a sensitivity label),
+ *  - the file starts with an OLE2 header instead of a ZIP/OOXML one,
  *  - the file is not in USD,
  *  - no recognised section can be located.
  */
 export async function parseMsActivityXlsx(buffer: ArrayBuffer): Promise<ActivityParseResult> {
   if (detectOle2(buffer)) {
-    throw new Error(
-      "Ce fichier est en format Excel binaire (.xls) malgré l'extension .xlsx. " +
-      "C'est généralement dû à un label de sensibilité (Confidential, Internal Only) " +
-      "qui empêche Excel de l'écrire en XLSX. Solution : ouvre le fichier dans Excel, " +
-      'retire ou abaisse le label de sensibilité, puis Enregistrer sous → Classeur Excel (.xlsx). ' +
-      "À défaut, utilise l'export CSV depuis Morgan Stanley.",
-    );
+    throw new Error(MS_UNSUPPORTED_BINARY_XLSX_MESSAGE);
   }
 
   const MAX_SHEETS = 20;

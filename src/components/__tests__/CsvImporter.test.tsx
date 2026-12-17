@@ -131,6 +131,23 @@ describe('CsvImporter', () => {
     });
   });
 
+  it('shows a neutral message for a rejected binary XLSX from Morgan Stanley', async () => {
+    const onImport = vi.fn();
+    render(<CsvImporter broker="morgan_stanley" onImport={onImport} />);
+
+    const ole2 = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const file = new File([ole2], 'synthetic.xlsx');
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+
+    fireEvent.change(input, { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/Ce fichier Excel n'est pas pris en charge/);
+    expect(alert).toHaveTextContent(/procédures de votre organisation/);
+    expect(alert).not.toHaveTextContent(/\.xls|binaire|protég|retire|abaisse|label|CSV|Général|Public/i);
+    expect(onImport).not.toHaveBeenCalled();
+  });
+
   it('displays the filename after file selection', async () => {
     render(<CsvImporter onImport={vi.fn()} />);
 

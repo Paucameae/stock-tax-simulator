@@ -53,7 +53,16 @@ export function AppFooter({ extraBottomMargin }: { extraBottomMargin: boolean })
           <div>
             <div className="font-semibold text-gray-900">Données personnelles</div>
             <div>
-              Cette application ne collecte aucune donnée personnelle. Toutes les informations saisies (positions, ventes, paramètres fiscaux) sont stockées localement dans votre navigateur et ne sont jamais transmises à un serveur.
+              Les fichiers importés sont traités dans votre navigateur ; les positions, ventes et
+              paramètres fiscaux sont stockés localement. Le cours MSFT est demandé à notre API,
+              qui consulte Finnhub. Pour convertir les montants, la recherche des taux de change
+              s'adresse directement à la BCE et peut lui transmettre une plage de dates issue des
+              opérations importées ; ni les fichiers ni leurs montants ne sont envoyés à la BCE.
+              {' '}Séparément, si vous cliquez sur « Générer l'explication », le sujet ainsi que des
+              montants, libellés et éléments de contexte calculés liés à la section (non
+              nécessairement tous affichés) sont envoyés à notre API, puis à Azure OpenAI pour
+              produire la réponse. L'interface n'envoie pas de texte libre ; le service est
+              toutefois techniquement capable de traiter une question libre.
             </div>
           </div>
         </div>
